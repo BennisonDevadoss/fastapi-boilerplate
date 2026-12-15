@@ -1,0 +1,25 @@
+{
+  "configurations": [
+    {
+      "args": ["app.main:app", "--port", "8000"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": { "ENVIRONMENT": "development" },
+      "module": "uvicorn",
+      "name": "FastAPI",
+      "request": "launch",
+      "type": "debugpy"
+    },
+    {
+      "args": ["-A", "app.queues.worker", "worker", "--loglevel=info", "-Q", "default,email", "--pool=solo"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": { "ENVIRONMENT": "development" },
+      "module": "celery",
+      "name": "Celery worker",
+      "request": "launch",
+      "type": "debugpy"
+    }
+  ],
+  "version": "0.2.0"
+}

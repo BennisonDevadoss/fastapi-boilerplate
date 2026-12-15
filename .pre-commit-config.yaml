@@ -1,0 +1,19 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-merge-conflict
+      - id: pretty-format-json
+        args: ["--autofix"]
+
+  # Ruff replaces black, flake8 (+flake8-print), isort and pyupgrade.
+  # Rules live in pyproject.toml under [tool.ruff].
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-check
+        args: ["--fix"]
+      - id: ruff-format

@@ -1,0 +1,64 @@
+[project]
+name = "fastapi-boilerplate"
+version = "0.1.0"
+description = "Reusable FastAPI + SQLModel + Alembic backend boilerplate"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "alembic>=1.18.0",
+  "asyncer>=0.0.20",
+  "asyncpg>=0.31.0",
+  "celery[redis]>=5.6.0",
+  "fastapi[standard]>=0.135.0",
+  "loguru>=0.7.3",
+  "pwdlib[argon2]>=0.3.0",
+  "pydantic-settings>=2.11.0",
+  "pyjwt>=2.10.1",
+  "redis>=5.2.0",
+  "sqlalchemy[asyncio]>=2.0.44",
+  "sqlmodel>=0.0.50",
+]
+
+[tool.fastapi]
+entrypoint = "app.main:app"
+
+[dependency-groups]
+dev = [
+  "pre-commit>=4.5.0",
+  "pytest>=8.4.0",
+  "ruff>=0.17.7",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+# ---------------------------------------------------------------------------
+# Ruff: formatter (black-compatible) + linter + import sorting.
+# Run: `make format` and `make lint`
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+  "E",     # pycodestyle errors
+  "W",     # pycodestyle warnings
+  "F",     # pyflakes
+  "I",     # import sorting (isort)
+  "UP",    # pyupgrade
+  "B",     # flake8-bugbear
+  "SIM",   # flake8-simplify
+  "T20",   # no print()
+  "ASYNC", # blocking calls inside async code
+  "FAST",  # FastAPI best practices
+]
+ignore = [
+  "E501", # line length is handled by the formatter; long strings are allowed
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+# The local alembic/ folder would otherwise make the library look first-party.
+known-third-party = ["alembic"]
