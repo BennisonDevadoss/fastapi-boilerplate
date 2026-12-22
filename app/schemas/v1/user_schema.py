@@ -8,14 +8,16 @@ from app.config.constants import USER_ROLES
 from app.config.models import UserBase
 from app.lib.pagination import PaginationParams
 
-from .common_schema import NormalizedEmail, Password
+from .common_schema import NormalizedEmail, Password, PlainText
 
 
 class UserSignupRequest(UserBase):
     """Request schema for self-registration."""
 
-    first_name: str = Field(min_length=1, max_length=75)
+    first_name: PlainText = Field(min_length=1, max_length=75)
+    last_name: PlainText | None = Field(default=None, max_length=75)
     email: NormalizedEmail
+    mobile_no: PlainText | None = Field(default=None, max_length=20)
     password: Password
 
 
@@ -28,9 +30,9 @@ class UserCreateRequest(UserSignupRequest):
 class ProfileUpdateRequest(SQLModel):
     """Request schema for updating your own profile. Omitted fields are kept."""
 
-    first_name: str | None = Field(default=None, min_length=1, max_length=75)
-    last_name: str | None = Field(default=None, max_length=75)
-    mobile_no: str | None = Field(default=None, max_length=20)
+    first_name: PlainText | None = Field(default=None, min_length=1, max_length=75)
+    last_name: PlainText | None = Field(default=None, max_length=75)
+    mobile_no: PlainText | None = Field(default=None, max_length=20)
 
     # Optional means "may be omitted" for these, not "may be cleared": the
     # columns are NOT NULL. Defaults are not validated, so omitting is fine.
@@ -59,7 +61,7 @@ class UserUpdateRequest(ProfileUpdateRequest):
 class UserListRequest(PaginationParams):
     """Query parameters for listing users."""
 
-    q: str | None = Field(
+    q: PlainText | None = Field(
         default=None, max_length=100, description="Search by name or email"
     )
     role: USER_ROLES | None = None

@@ -40,6 +40,8 @@ pythonpath = ["."]
 [tool.ruff]
 line-length = 88
 target-version = "py312"
+# Vendored agent skills: not our code to format
+extend-exclude = [".claude"]
 
 [tool.ruff.lint]
 select = [

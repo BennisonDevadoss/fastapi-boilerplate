@@ -25,7 +25,10 @@ async def seed_roles(db: AsyncSession) -> None:
 
 
 async def seed_first_admin(db: AsyncSession) -> None:
-    """Create the first admin from the settings. Never changes an existing user."""
+    """Create the first admin from the settings, once.
+
+    Never changes an existing user, nor brings back an admin who was deleted.
+    """
     if not SETTINGS.FIRST_ADMIN_EMAIL or not SETTINGS.FIRST_ADMIN_PASSWORD:
         logger.info("FIRST_ADMIN_EMAIL/FIRST_ADMIN_PASSWORD not set, no admin created")
         return
@@ -35,7 +38,7 @@ async def seed_first_admin(db: AsyncSession) -> None:
         email=SETTINGS.FIRST_ADMIN_EMAIL,
         password=SETTINGS.FIRST_ADMIN_PASSWORD.get_secret_value(),
     )
-    if not await UserRepository(db).get_by_email(admin.email):
+    if not await UserRepository(db).email_was_ever_used(admin.email):
         await UserService(db).create_user(admin, role=USER_ROLES.ADMIN)
 
 

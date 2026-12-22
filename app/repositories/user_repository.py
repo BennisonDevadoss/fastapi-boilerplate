@@ -40,6 +40,11 @@ class UserRepository:
         )
         return result.one_or_none()
 
+    async def email_was_ever_used(self, email: str) -> bool:
+        """Whether any user has this email, deleted users included."""
+        result = await self.db.exec(select(User.id).where(User.email == email).limit(1))
+        return result.first() is not None
+
     async def get_page(
         self, filters: list[ColumnElement[bool]], offset: int, limit: int
     ) -> tuple[list[User], int]:

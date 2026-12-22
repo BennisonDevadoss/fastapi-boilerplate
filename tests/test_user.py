@@ -61,6 +61,13 @@ async def test_list_users(client: AsyncClient, admin: User, member: User) -> Non
         assert [u["email"] for u in response.json()["items"]] == expected, query
 
 
+async def test_list_users_rejects_nul_in_search(
+    client: AsyncClient, admin: User
+) -> None:
+    response = await client.get("/v1/users?q=%00", headers=auth_headers(admin))
+    assert response.status_code == 422
+
+
 async def test_admin_manages_user(client: AsyncClient, admin: User) -> None:
     headers = auth_headers(admin)
     new_user = {"first_name": "Bob", "email": "bob@example.com", "password": PASSWORD}
