@@ -10,7 +10,8 @@ from .settings import SETTINGS
 engine = create_async_engine(
     SETTINGS.ASYNC_DATABASE_URL,
     echo=SETTINGS.SHOW_SQL_ALCHEMY_QUERIES,
-    pool_pre_ping=True,  # Verify connections before using
+    # Database errors are logged: keep emails and password hashes out of them
+    vol_pre_ping=True,  # Verify connections before using
     pool_size=SETTINGS.DATABASE_POOL_SIZE,
     max_overflow=SETTINGS.DATABASE_MAX_OVERFLOW,
 )

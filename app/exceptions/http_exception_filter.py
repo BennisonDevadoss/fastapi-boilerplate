@@ -11,6 +11,16 @@ def format_validation_error(error: dict) -> str:
     return f"{field}: {error['msg']}" if field else error["msg"]
 
 
+def internal_error_response() -> JSONResponse:
+    """The response to any unhandled exception. Never reveals the cause."""
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content={
+            "errors": ["Sorry, something went wrong on our end! Please try again later"]
+        },
+    )
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     """Give every error the same shape: ``{"errors": ["..."]}``."""
 
@@ -30,13 +40,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             headers=exc.headers,
         )
 
+    # Fallback for errors raised outside LoggerMiddleware, which handles the rest
     @app.exception_handler(Exception)
     async def _(*_) -> JSONResponse:
-        return JSONResponse(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            content={
-                "errors": [
-                    "Sorry, something went wrong on our end! Please try again later"
-                ]
-            },
-        )
+        return internal_error_response()

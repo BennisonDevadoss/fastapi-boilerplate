@@ -68,6 +68,23 @@ async def test_signup_validation_error_names_the_field(client: AsyncClient) -> N
     assert response.json()["errors"][0].startswith("password: ")
 
 
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"first_name": "   "},
+        {"first_name": "a\x00b"},
+        {"last_name": "a\x00b"},
+        {"mobile_no": "1\x002"},
+    ],
+)
+async def test_signup_rejects_blank_and_nul_text(
+    client: AsyncClient, fields: dict[str, str]
+) -> None:
+    user = {"first_name": "Ada", "email": "ada@example.com", "password": PASSWORD}
+    response = await client.post("/v1/auth/signup", json=user | fields)
+    assert response.status_code == 422
+
+
 async def test_signin_failures_are_indistinguishable(
     client: AsyncClient, member: User
 ) -> None:
@@ -126,7 +143,9 @@ async def test_change_password(client: AsyncClient, member: User) -> None:
 async def test_missing_invalid_and_expired_tokens(
     client: AsyncClient, member: User, monkeypatch
 ) -> None:
-    assert (await client.get("/v1/users/me")).status_code == 401
+    response = await client.get("/v1/users/me")
+    assert response.status_code == 401
+    assert response.headers["www-authenticate"] == "Bearer"
 
     response = await client.get(
         "/v1/users/me", headers={"Authorization": "Bearer nonsense"}
