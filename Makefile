@@ -15,7 +15,7 @@ CYAN := \033[36m
 RESET := \033[0m
 
 .DEFAULT_GOAL := help
-.PHONY: help install setup run dev migrate downgrade makemigrations seed worker test lint format docker-up docker-down clean
+.PHONY: help install setup run dev upgrade downgrade revision seed worker test lint format docker-up docker-down clean
 
 help: ## Show this help message
 	@echo "Usage: make [target]"
@@ -40,13 +40,13 @@ run: ## Run the FastAPI application (no reload)
 dev: ## Run the FastAPI application with reload
 	$(PYTHON) fastapi dev --host $(HOST) --port $(PORT)
 
-migrate: ## Run database migrations
+upgrade: ## Run database migrations
 	$(ALEMBIC) upgrade head
 
 downgrade: ## Revert the last database migration
 	$(ALEMBIC) downgrade -1
 
-makemigrations: ## Create a new database migration (usage: make makemigrations m="migration message")
+revision: ## Create a new database migration (usage: make revision m="migration message")
 	$(ALEMBIC) revision --autogenerate -m "$(m)"
 
 seed: ## Seed the database with initial data (safe to re-run)
