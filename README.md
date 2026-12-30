@@ -12,7 +12,7 @@ It ships with working auth (sign-up, sign-in, sign-out, change password), roles,
 
 ```bash
 make setup     # install, create .env.development with a generated JWT secret
-make migrate   # needs PostgreSQL, see DATABASE_URL in .env.development
+make migration-upgrade   # needs PostgreSQL, see DATABASE_URL in .env.development
 make seed      # roles, plus an admin if FIRST_ADMIN_EMAIL/PASSWORD are set
 make dev       # http://127.0.0.1:8000/docs
 uv run pre-commit install
@@ -52,7 +52,7 @@ A request goes router → service → repository.
 For a `Project` entity:
 
 1. `app/config/models.py`: add `ProjectBase` and `Project(ProjectBase, AuditableMixin, table=True)`.
-2. `make makemigrations m="add projects"`, **review the generated file**, then `make migrate`.
+2. `make migration-create m="add projects"`, **review the generated file**, then `make migrate`.
 3. `app/schemas/v1/project_schema.py`: `ProjectCreateRequest`, `ProjectUpdateRequest`, `ProjectResponse`.
 4. `app/repositories/project_repository.py`, exported from `app/repositories/__init__.py`.
 5. `app/services/project_service.py`, exported from `app/services/__init__.py`.
