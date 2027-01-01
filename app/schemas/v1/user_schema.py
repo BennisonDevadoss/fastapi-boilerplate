@@ -1,14 +1,13 @@
 import uuid
 from datetime import datetime
 
-from pydantic import field_validator
 from sqlmodel import Field, SQLModel
 
 from app.config.constants import USER_ROLES
 from app.config.models import UserBase
 from app.lib.pagination import PaginationParams
 
-from .common_schema import NormalizedEmail, Password, PlainText
+from .common_schema import NormalizedEmail, PartialUpdateRequest, Password, PlainText
 
 
 class UserSignupRequest(UserBase):
@@ -27,21 +26,14 @@ class UserCreateRequest(UserSignupRequest):
     role: USER_ROLES = USER_ROLES.MEMBER
 
 
-class ProfileUpdateRequest(SQLModel):
-    """Request schema for updating your own profile. Omitted fields are kept."""
+class ProfileUpdateRequest(PartialUpdateRequest):
+    """Request schema for updating your own profile."""
+
+    NULLABLE = frozenset({"last_name", "mobile_no"})
 
     first_name: PlainText | None = Field(default=None, min_length=1, max_length=75)
     last_name: PlainText | None = Field(default=None, max_length=75)
     mobile_no: PlainText | None = Field(default=None, max_length=20)
-
-    # Optional means "may be omitted" for these, not "may be cleared": the
-    # columns are NOT NULL. Defaults are not validated, so omitting is fine.
-    @field_validator("first_name")
-    @classmethod
-    def reject_null(cls, value: object) -> object:
-        if value is None:
-            raise ValueError("must not be null")
-        return value
 
 
 class UserUpdateRequest(ProfileUpdateRequest):
@@ -49,13 +41,6 @@ class UserUpdateRequest(ProfileUpdateRequest):
 
     role: USER_ROLES | None = None
     is_active: bool | None = None
-
-    @field_validator("role", "is_active")
-    @classmethod
-    def reject_null_admin_fields(cls, value: object) -> object:
-        if value is None:
-            raise ValueError("must not be null")
-        return value
 
 
 class UserListRequest(PaginationParams):

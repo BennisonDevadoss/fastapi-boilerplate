@@ -1,6 +1,7 @@
 import pytest
 from httpx import AsyncClient
 
+from app.config.database import engine
 from app.config.logger import logger
 from app.config.models import User
 from app.config.redis_client import redis_client
@@ -76,4 +77,30 @@ async def test_path_cannot_forge_log_lines(client: AsyncClient) -> None:
 
 
 async def test_openapi_schema(client: AsyncClient) -> None:
-    assert (await client.get("/openapi.json")).status_code == 200
+    response = await client.get("/openapi.json")
+    assert response.status_code == 200
+
+    operation_ids = [
+        operation["operationId"]
+        for path in response.json()["paths"].values()
+        for operation in path.values()
+    ]
+    assert "signin_user" in operation_ids
+    assert len(operation_ids) == len(set(operation_ids))
+
+
+async def test_security_headers(client: AsyncClient) -> None:
+    response = await client.get("/v1/users/me")
+    assert response.status_code == 401
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    assert response.headers["Cache-Control"] == "no-store"
+    assert "default-src 'none'" in response.headers["Content-Security-Policy"]
+
+    # The API reference needs its scripts
+    docs = await client.get("/docs")
+    assert docs.status_code == 200
+    assert "Content-Security-Policy" not in docs.headers
+
+
+def test_database_errors_hide_values() -> None:
+    assert engine.sync_engine.hide_parameters

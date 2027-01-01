@@ -69,9 +69,7 @@ class UserService:
     async def update_profile(
         self, user: User, update_data: ProfileUpdateRequest
     ) -> User:
-        updated = await self.user_repo.update(
-            user, update_data.model_dump(exclude_unset=True)
-        )
+        updated = await self.user_repo.update(user, update_data.changes())
         await self.db.commit()
         return updated
 
@@ -79,7 +77,7 @@ class UserService:
         self, public_id: UUID, update_data: UserUpdateRequest, current_user: User
     ) -> User:
         user = await self.get_user(public_id)
-        values = update_data.model_dump(exclude_unset=True)
+        values = update_data.changes()
 
         # Admins must not lock themselves out
         if user.id == current_user.id and values.keys() & {"role", "is_active"}:

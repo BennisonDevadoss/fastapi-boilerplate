@@ -6,6 +6,7 @@ ENVIRONMENT ?= development
 ENV_FILE ?= .env.$(ENVIRONMENT)
 HOST ?= 127.0.0.1
 PORT ?= 8000
+OPENAPI_FILE ?= openapi.json
 COMPOSE = ENV_FILE=$(ENV_FILE) docker compose --env-file $(ENV_FILE)
 
 export ENVIRONMENT
@@ -15,7 +16,7 @@ CYAN := \033[36m
 RESET := \033[0m
 
 .DEFAULT_GOAL := help
-.PHONY: help install setup run dev upgrade downgrade revision seed worker test lint format docker-up docker-down clean
+.PHONY: help install setup run dev upgrade downgrade revision seed worker test lint format docker-up docker-down clean openapi
 
 help: ## Show this help message
 	@echo "Usage: make [target]"
@@ -74,3 +75,6 @@ docker-down: ## Stop services using docker compose
 
 clean: ## Clean up cache files
 	find . -path ./.venv -prune -o -type d \( -name "__pycache__" -o -name ".pytest_cache" -o -name ".ruff_cache" \) -prune -exec rm -rf {} +
+
+openapi: ## Export the OpenAPI schema, to generate API clients (OPENAPI_FILE=path)
+	$(PYTHON) python -m scripts.export_openapi $(OPENAPI_FILE)

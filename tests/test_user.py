@@ -26,6 +26,24 @@ async def test_update_profile_rejects_null_for_required_column(
     assert response.status_code == 422
 
 
+async def test_update_user_null_handling(
+    client: AsyncClient, admin: User, member: User
+) -> None:
+    url = f"/v1/users/{member.public_id}"
+    for field in ("first_name", "role", "is_active"):
+        response = await client.patch(
+            url, headers=auth_headers(admin), json={field: None}
+        )
+        assert response.status_code == 422
+        assert f"{field} must not be null" in response.json()["errors"][0]
+
+    response = await client.patch(
+        url, headers=auth_headers(admin), json={"last_name": None}
+    )
+    assert response.status_code == 200
+    assert response.json()["last_name"] is None
+
+
 async def test_member_cannot_manage_users(client: AsyncClient, member: User) -> None:
     headers = auth_headers(member)
     url = f"/v1/users/{member.public_id}"
