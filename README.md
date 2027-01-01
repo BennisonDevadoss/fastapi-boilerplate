@@ -12,7 +12,7 @@ It ships with working auth (sign-up, sign-in, sign-out, change password), roles,
 
 ```bash
 make setup     # install, create .env.development with a generated JWT secret
-make migration-upgrade   # needs PostgreSQL, see DATABASE_URL in .env.development
+make upgrade   # needs PostgreSQL, see DATABASE_URL in .env.development
 make seed      # roles, plus an admin if FIRST_ADMIN_EMAIL/PASSWORD are set
 make dev       # http://127.0.0.1:8000/docs
 uv run pre-commit install
@@ -33,7 +33,7 @@ app/
   dependencies/     Auth guards and service dependencies
   exceptions/       HTTP exceptions and the error response format
   lib/              Pagination
-  middlewares/      Request logging and trace IDs
+  middlewares/      Request logging, trace IDs and security headers
   queries/          Filters for list endpoints
   queues/           Celery worker and tasks
   repositories/     Database access; flush, never commit
@@ -52,7 +52,7 @@ A request goes router → service → repository.
 For a `Project` entity:
 
 1. `app/config/models.py`: add `ProjectBase` and `Project(ProjectBase, AuditableMixin, table=True)`.
-2. `make migration-create m="add projects"`, **review the generated file**, then `make migrate`.
+2. `make revision m="add projects"`, **review the generated file**, then `make upgrade`.
 3. `app/schemas/v1/project_schema.py`: `ProjectCreateRequest`, `ProjectUpdateRequest`, `ProjectResponse`.
 4. `app/repositories/project_repository.py`, exported from `app/repositories/__init__.py`.
 5. `app/services/project_service.py`, exported from `app/services/__init__.py`.
@@ -64,6 +64,8 @@ For a `Project` entity:
 
 - **Errors** always look like `{"errors": ["message"]}`. Raise the classes in `app/exceptions/custom_errors.py`.
 - **IDs**: the API exposes `public_id` (UUID), never the integer `id`.
+- **PATCH bodies** inherit from `PartialUpdateRequest`. Omitted fields are kept, and only those in `NULLABLE` accept null.
+- **Path operation functions** need unique names: they become the operation IDs, and so the function names in generated clients (`make openapi`).
 - **Deletes** are soft. Repositories must filter on `deleted_at`.
 - **Datetimes** are timezone-aware UTC. Use `utc_now()`, and `UTCDatetime` for request fields.
 - **Relationships** must be loaded explicitly (`selectinload`), because async code cannot lazy-load.

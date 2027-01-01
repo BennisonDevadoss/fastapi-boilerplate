@@ -49,7 +49,8 @@ services:
       <<: *backend-environment
       PROCESS_TYPE: api
     ports:
-      - "8000:8000"
+      # Reachable from this computer only. Put HTTPS in front before exposing it
+      - "127.0.0.1:8000:8000"
 
   worker:
     <<: *backend
